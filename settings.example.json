@@ -1,0 +1,6 @@
+{
+  "AdminUsername": "admin",
+  "AdminPassword": "CHANGE-ME",
+  "Host": "127.0.0.1",
+  "Port": 8080
+}

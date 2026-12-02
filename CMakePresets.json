@@ -1,0 +1,134 @@
+{
+  "cmakeMinimumRequired": {
+    "patch": 0,
+    "major": 3,
+    "minor": 24
+  },
+  "buildPresets": [
+    {
+      "configurePreset": "windows-x64",
+      "configuration": "Debug",
+      "name": "windows-x64"
+    },
+    {
+      "configurePreset": "windows-x86",
+      "configuration": "Debug",
+      "name": "windows-x86"
+    },
+    {
+      "configurePreset": "linux-x64",
+      "configuration": "Debug",
+      "name": "linux-x64"
+    },
+    {
+      "configurePreset": "linux-x86",
+      "configuration": "Debug",
+      "name": "linux-x86"
+    }
+  ],
+  "testPresets": [
+    {
+      "output": {
+        "outputOnFailure": true
+      },
+      "configurePreset": "windows-x64",
+      "configuration": "Debug",
+      "name": "windows-x64"
+    },
+    {
+      "output": {
+        "outputOnFailure": true
+      },
+      "configurePreset": "windows-x86",
+      "configuration": "Debug",
+      "name": "windows-x86"
+    },
+    {
+      "output": {
+        "outputOnFailure": true
+      },
+      "configurePreset": "linux-x64",
+      "configuration": "Debug",
+      "name": "linux-x64"
+    },
+    {
+      "output": {
+        "outputOnFailure": true
+      },
+      "configurePreset": "linux-x86",
+      "configuration": "Debug",
+      "name": "linux-x86"
+    }
+  ],
+  "configurePresets": [
+    {
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "name": "windows-x64",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "SB_EXPECTED_BITS": "64"
+      }
+    },
+    {
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "Win32",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "name": "windows-x86",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "SB_EXPECTED_BITS": "32"
+      }
+    },
+    {
+      "generator": "Ninja",
+      "cacheVariables": {
+        "SB_EXPECTED_BITS": "64",
+        "CMAKE_EXE_LINKER_FLAGS": "-m64",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-m64",
+        "BUILD_TESTING": "ON",
+        "CMAKE_SHARED_LINKER_FLAGS": "-m64",
+        "CMAKE_CXX_FLAGS": "-m64"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "name": "linux-x64"
+    },
+    {
+      "generator": "Ninja",
+      "cacheVariables": {
+        "SB_EXPECTED_BITS": "32",
+        "CMAKE_EXE_LINKER_FLAGS": "-m32",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-m32",
+        "BUILD_TESTING": "ON",
+        "CMAKE_SHARED_LINKER_FLAGS": "-m32",
+        "CMAKE_CXX_FLAGS": "-m32"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "name": "linux-x86"
+    }
+  ],
+  "version": 5
+}

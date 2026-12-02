@@ -1,0 +1,16 @@
+#pragma once
+inline constexpr const char* DashboardHtml = R"HTML(
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SB System Resources</title><style>
+:root{color-scheme:dark;font:16px system-ui;background:#121722;color:#e2e8f0}body{margin:0}nav{padding:14px 24px;background:#202938;border-bottom:1px solid #40506a}summary{cursor:pointer}label{display:block;padding:12px}main{max-width:950px;margin:24px auto;padding:0 20px}article{background:#202938;border:1px solid #40506a;border-radius:8px;padding:16px;margin:15px 0}h1{font-size:26px}h2{font-size:18px;margin:0 0 10px}progress{width:100%;height:18px;accent-color:#55c4ed}canvas{display:block;width:100%;height:105px;margin-top:12px}p{color:#a8b6cb}output{float:right}
+</style><nav><details><summary>Options</summary><label><input id="Toggle" type="checkbox" checked> Show system resources utilization</label></details></nav>
+<main><h1>System resources</h1><p>CPU, physical memory and system volume | 1 second refresh | 60 second history</p><p id="Status" role="status">Connecting...</p><section id="Resources"></section></main>
+<script>
+const Names=['Cpu','Memory','Disk'], History=Object.fromEntries(Names.map(Name=>[Name,[]]));
+const Resources=document.getElementById('Resources');
+for(const Name of Names){const Card=document.createElement('article');Card.innerHTML=`<h2>${Name==='Cpu'?'CPU':Name}<output id="${Name}Value">--</output></h2><progress id="${Name}Bar" max="100" value="0" aria-label="${Name} utilization"></progress><canvas id="${Name}Chart" aria-label="${Name} usage history"></canvas>`;Resources.append(Card)}
+document.getElementById('Toggle').onchange=Event=>Resources.hidden=!Event.target.checked;
+function Draw(Name){const Canvas=document.getElementById(Name+'Chart'),Scale=devicePixelRatio||1;Canvas.width=Canvas.clientWidth*Scale;Canvas.height=105*Scale;const Context=Canvas.getContext('2d');Context.scale(Scale,Scale);Context.strokeStyle='#40506a';for(const Y of [0,52,104]){Context.beginPath();Context.moveTo(0,Y);Context.lineTo(Canvas.clientWidth,Y);Context.stroke()}Context.strokeStyle='#55c4ed';Context.lineWidth=2;Context.beginPath();History[Name].forEach((Value,Index)=>{const X=Index/59*Canvas.clientWidth,Y=104-Value*1.04;Index?Context.lineTo(X,Y):Context.moveTo(X,Y)});Context.stroke()}
+async function Refresh(){try{const Response=await fetch('/api/resources',{cache:'no-store'});if(!Response.ok)throw Error('HTTP '+Response.status);const Value=await Response.json();for(const Name of Names){const Available=Value[Name+'Available'],Percent=Value[Name+'Percent'];document.getElementById(Name+'Value').textContent=Available?Percent.toFixed(1)+'%':'Unavailable / warming up';document.getElementById(Name+'Bar').value=Percent;History[Name].push(Percent);if(History[Name].length>60)History[Name].shift();Draw(Name)}document.getElementById('Status').textContent='Live · '+new Date().toLocaleTimeString()}catch(Error){document.getElementById('Status').textContent='Connection error: '+Error.message}setTimeout(Refresh,1000)}Refresh();
+</script></html>
+)HTML";
